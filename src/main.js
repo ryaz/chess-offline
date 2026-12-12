@@ -23,7 +23,7 @@ const DICT = {
     mate: 'Мат', thinking: 'Компьютер думает…', yourMove: 'Ваш ход', whiteMove: 'Ход белых', blackMove: 'Ход чёрных',
     close: 'Закрыть', computer: 'Компьютер', you: 'Вы', check: 'Шах!',
     pzFind: 'Найдите лучший ход за', pzWhite: 'белых', pzBlack: 'чёрных', pzRight: 'Верно! Продолжайте', pzSolved: 'Решено!',
-    pzWrong: 'Не тот ход. Попробуйте ещё', pzShow: 'Решение', pzNext: 'Следующая', rating: 'Рейтинг', pzShown: 'Решение показано',
+    pzWrong: 'Не тот ход. Попробуйте ещё', pzShow: 'Решение', pzNext: 'Следующая', rating: 'Рейтинг', pzShown: 'Решение показано', pzLabel: 'задача',
     levels: ['Новичок', 'Ученик', 'Любитель', 'Клубный', 'Опытный', 'Сильный', 'Мастер', 'Максимум'],
     lockTitle: 'Блокировка на этой игре',
     lockIos: '<b>iPhone (Гид-доступ):</b><br>1. Настройки → Универсальный доступ → Гид-доступ → включить и задать код.<br>2. Откройте игру с экрана «Домой».<br>3. Трижды нажмите боковую кнопку (или Home) → «Начать».<br>Выйти: снова трижды нажать и ввести код.',
@@ -39,7 +39,7 @@ const DICT = {
     mate: 'Checkmate', thinking: 'Computer is thinking…', yourMove: 'Your move', whiteMove: 'White to move', blackMove: 'Black to move',
     close: 'Close', computer: 'Computer', you: 'You', check: 'Check!',
     pzFind: 'Find the best move for', pzWhite: 'White', pzBlack: 'Black', pzRight: 'Correct! Keep going', pzSolved: 'Solved!',
-    pzWrong: 'Not that one. Try again', pzShow: 'Solution', pzNext: 'Next', rating: 'Rating', pzShown: 'Solution shown',
+    pzWrong: 'Not that one. Try again', pzShow: 'Solution', pzNext: 'Next', rating: 'Rating', pzShown: 'Solution shown', pzLabel: 'puzzle',
     levels: ['Beginner', 'Novice', 'Casual', 'Club', 'Advanced', 'Strong', 'Master', 'Maximum'],
     lockTitle: 'Lock the phone to this game',
     lockIos: '<b>iPhone (Guided Access):</b><br>1. Settings → Accessibility → Guided Access → turn on and set a passcode.<br>2. Open the game from the Home Screen.<br>3. Triple-click the side (or Home) button → Start.<br>To exit: triple-click again and enter the passcode.',
@@ -51,7 +51,7 @@ const DICT = {
 /* ---------- storage ---------- */
 const KEY = 'chess.v1';
 function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
-const store = Object.assign({ lang: (navigator.language || 'ru').slice(0, 2) === 'en' ? 'en' : 'ru', level: 3, color: 'w', pzRating: 800, pzSeen: [], saved: null }, load());
+const store = Object.assign({ lang: 'en', level: 3, color: 'w', pzRating: 800, pzSeen: [], saved: null }, load());
 function persist() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
 const t = (k) => DICT[store.lang][k];
 
@@ -387,7 +387,7 @@ function render() {
   const adv = (c) => { const v = c === 'w' ? mat : -mat; return v > 0 ? ` <span class="adv">+${v}</span>` : ''; };
   const top = S.orient === 'w' ? 'b' : 'w', bot = S.orient;
   const dot = (c) => `<span class="dotc ${c} ${g.turn() === c && !S.over ? 'on' : ''}"></span>`;
-  if (S.mode === 'puzzle') { $('#ptop').innerHTML = ''; $('#pbot').innerHTML = `${t('rating')}: <b>${Math.round(store.pzRating)}</b> · ${t('puzzles').toLowerCase()} ${S.pz ? S.pz.rating : ''}`; }
+  if (S.mode === 'puzzle') { $('#ptop').innerHTML = ''; $('#pbot').innerHTML = `${t('rating')}: <b>${Math.round(store.pzRating)}</b> · ${t('pzLabel')} ${S.pz ? S.pz.rating : ''}`; }
   else { $('#ptop').innerHTML = dot(top) + name(top) + adv(top); $('#pbot').innerHTML = dot(bot) + name(bot) + adv(bot); }
   $('#ttl').textContent = S.mode === 'puzzle' ? t('puzzles') : S.mode === 'bot' ? t('playBot') : t('playFriend');
   // status

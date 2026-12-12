@@ -1,6 +1,6 @@
 {
-  "name": "Шахматы",
-  "short_name": "Шахматы",
+  "name": "Chess",
+  "short_name": "Chess",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

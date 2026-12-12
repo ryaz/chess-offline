@@ -1,28 +1,30 @@
-# Шахматы офлайн (PWA)
+# Offline Chess (PWA)
 
-Работает на iPhone (Safari, iOS 11.3+) и Android (Chrome) без интернета после первой загрузки.
+Runs on iPhone (Safari, iOS 11.3+) and Android (Chrome) with no internet after the first load.
 
-## Что внутри
-- Игра с компьютером: 8 уровней (Stockfish 10, ~370 КБ WebAssembly), выбор цвета, ход назад, подсказка.
-- Игра вдвоём на одном телефоне.
-- ~2900 задач Lichess (рейтинги 400–2400) со своим рейтингом игрока.
-- Партия сохраняется автоматически. Русский / English.
+Live: https://ryaz.github.io/chess-offline/
 
-## Как выложить (нужен HTTPS, иначе офлайн не заработает)
-**Cloudflare Pages (проще всего):** dash.cloudflare.com → Workers & Pages → Create → Pages → Upload assets → перетащить эту папку → Deploy. Получите адрес вида `xxx.pages.dev`.
-**GitHub Pages:** залить папку в репозиторий → Settings → Pages → Deploy from branch.
+## Features
+- Play the computer: 8 levels (Stockfish 10, ~370 KB WebAssembly), choose color, undo, hint.
+- Two players on one device.
+- ~2,900 Lichess puzzles (rated 400–2400) with a personal puzzle rating.
+- Game is saved automatically. English UI (Russian available via the toggle).
 
-Локальная проверка: `python3 -m http.server` в этой папке (офлайн-кэш работает только на HTTPS).
+## Install on a phone
+1. Open the link in Safari (iPhone) or Chrome (Android).
+2. Share → "Add to Home Screen" (iPhone) / ⋮ menu → "Add to Home screen" (Android).
+3. Launch once from the icon while online; after that it works in airplane mode.
 
-## Установка на телефон
-1. Открыть адрес в Safari (iPhone) или Chrome (Android).
-2. «Поделиться» → «На экран Домой» (iPhone) / меню ⋮ → «Добавить на главный экран» (Android).
-3. Один раз открыть с иконки при включённом интернете, дальше работает в авиарежиме.
+## Lock the phone to the game
+- iPhone: Settings → Accessibility → Guided Access. In the game, triple-click the side button → Start.
+- Android: Settings → Security → App pinning (with PIN). A full kiosk with no way out needs a native wrapper (Device Owner) — next step.
 
-## Блокировка
-- iPhone: Настройки → Универсальный доступ → Гид-доступ. В игре трижды нажать боковую кнопку → Начать.
-- Android: Настройки → Безопасность → Закрепление приложений (с PIN). Для полного киоска без выхода нужна нативная обёртка (Device Owner) — следующий шаг.
+## Hosting
+Served by GitHub Pages from the `main` branch root. HTTPS is required for offline caching.
+Local check: `python3 -m http.server` in this folder.
 
-## Лицензии
-Stockfish — GPLv3. Фигуры cburnett — CC BY-SA 3.0. Задачи — база Lichess, CC0. chess.js — BSD-2.
-Исходник приложения: src/main.js (сборка: `npx esbuild src/main.js --bundle --minify --format=iife --target=safari11,chrome61 --outfile=app.js`).
+## Build
+Source: `src/main.js`. Build: `npx esbuild src/main.js --bundle --minify --format=iife --target=safari11,chrome61 --outfile=app.js`
+
+## Licenses
+Stockfish — GPLv3. cburnett pieces — CC BY-SA 3.0. Puzzles — Lichess database, CC0. chess.js — BSD-2.

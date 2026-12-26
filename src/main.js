@@ -1,4 +1,7 @@
 import { Chess as C0 } from 'chess.js';
+import { LESSONS } from './lessons.js';
+import { FreeBoard } from './freeboard.js';
+import { play, soundInit } from './sound.js';
 
 /* adapter: old chess.js (no BigInt, runs on old iPhones) with modern method names */
 function Chess(fen) {
@@ -15,12 +18,18 @@ function Chess(fen) {
 /* ---------- i18n ---------- */
 const DICT = {
   ru: {
-    title: 'Шахматы', playBot: 'С компьютером', playFriend: 'Вдвоём', puzzles: 'Задачи', cont: 'Продолжить партию',
+    title: 'Шахматы', playBot: 'С компьютером', puzzles: 'Задачи', cont: 'Продолжить партию',
     lockHelp: 'Как заблокировать телефон', level: 'Уровень', color: 'Цвет', white: 'Белые', black: 'Чёрные', random: 'Случайно',
     start: 'Начать', back: 'Назад', undo: 'Ход назад', hint: 'Подсказка', flip: 'Перевернуть', newGame: 'Новая игра',
-    youWin: 'Вы победили!', youLose: 'Компьютер победил', whiteWins: 'Белые победили', blackWins: 'Чёрные победили',
+    youWin: 'Вы победили!', youLose: 'Компьютер победил',
     draw: 'Ничья', stalemate: 'Пат', repetition: 'троекратное повторение', material: 'недостаточно фигур', fifty: 'правило 50 ходов',
-    mate: 'Мат', thinking: 'Компьютер думает…', yourMove: 'Ваш ход', whiteMove: 'Ход белых', blackMove: 'Ход чёрных',
+    mate: 'Мат', thinking: 'Компьютер думает…', yourMove: 'Ваш ход',
+    lessons: 'Уроки', progress: 'Прогресс', parents: 'Родителям', soundOn: 'Звук: вкл', soundOff: 'Звук: выкл', restart: 'Заново', next: 'Дальше',
+    lsGood: 'Отлично!', lsWrong: 'Не то. Попробуй ещё', lsStars: 'Осталось', lsStuck: 'Нажми «Заново» и попробуй ещё', lsDone: 'Урок пройден!', lsNext: 'Следующий урок', lsAll: 'Все уроки пройдены!', lsStale: 'Это пат, ничья. Попробуй ещё', step: 'шаг',
+    today: 'Сегодня', min: 'мин', streak: 'Дней подряд', solved: 'Решено задач', week: 'Минут за 7 дней', byLevel: 'Партии с компьютером', wins: 'Победы', draws: 'Ничьи', losses: 'Поражения', noGames: 'Сыграйте первую партию, и она появится здесь.', accuracy: 'Точность в задачах', change: 'Рейтинг за 7 дней', lsCount: 'Уроки', days: 'дн.',
+    pinNew: 'Придумайте PIN для родителей', pinAgain: 'Повторите PIN', pinEnter: 'PIN родителя', pinBad: 'Неверный PIN', pinDiff: 'PIN не совпал, начните заново', pinWait: 'Слишком много попыток. Подождите минуту', pinNote: 'Запомните PIN: восстановить его нельзя. Сбросить можно, только удалив данные игры вместе с прогрессом.',
+    limit: 'Время в день', off: 'Нет', pzFirst: 'Сначала задачи', pzFirstNote: 'Сколько задач решить, прежде чем откроется игра с компьютером.', aids: 'Подсказки и ход назад', yes: 'Да', no: 'Нет', maxLevel: 'Ребёнок выбирает уровень', changePin: 'Сменить PIN', extra: '+15 минут сегодня', extraDone: 'Добавлено 15 минут', report: 'Отчёт', settings: 'Настройки',
+    upTitle: 'На сегодня всё!', upText: 'Время вышло. Партия сохранена, продолжим завтра.', left: 'Осталось сегодня', needPz: 'Сначала задачи', needPzText: 'Реши ещё, чтобы открыть игру:', goPz: 'К задачам', soon: 'Осталось 5 минут',
     close: 'Закрыть', computer: 'Компьютер', you: 'Вы', check: 'Шах!',
     pzFind: 'Найдите лучший ход за', pzWhite: 'белых', pzBlack: 'чёрных', pzRight: 'Верно! Продолжайте', pzSolved: 'Решено!',
     pzWrong: 'Не тот ход. Попробуйте ещё', pzShow: 'Решение', pzNext: 'Следующая', rating: 'Рейтинг', pzShown: 'Решение показано', pzLabel: 'задача',
@@ -31,12 +40,18 @@ const DICT = {
     install: 'Установка: откройте сайт в Safari (iPhone) или Chrome (Android) → «Поделиться/Меню» → «На экран Домой». Дальше игра работает без интернета.',
   },
   en: {
-    title: 'Chess', playBot: 'Play computer', playFriend: 'Two players', puzzles: 'Puzzles', cont: 'Continue game',
+    title: 'Chess', playBot: 'Play computer', puzzles: 'Puzzles', cont: 'Continue game',
     lockHelp: 'How to lock the phone', level: 'Level', color: 'Color', white: 'White', black: 'Black', random: 'Random',
     start: 'Start', back: 'Back', undo: 'Undo', hint: 'Hint', flip: 'Flip', newGame: 'New game',
-    youWin: 'You won!', youLose: 'Computer won', whiteWins: 'White wins', blackWins: 'Black wins',
+    youWin: 'You won!', youLose: 'Computer won',
     draw: 'Draw', stalemate: 'Stalemate', repetition: 'threefold repetition', material: 'insufficient material', fifty: '50-move rule',
-    mate: 'Checkmate', thinking: 'Computer is thinking…', yourMove: 'Your move', whiteMove: 'White to move', blackMove: 'Black to move',
+    mate: 'Checkmate', thinking: 'Computer is thinking…', yourMove: 'Your move',
+    lessons: 'Lessons', progress: 'Progress', parents: 'For parents', soundOn: 'Sound: on', soundOff: 'Sound: off', restart: 'Restart', next: 'Next',
+    lsGood: 'Great!', lsWrong: 'Not quite. Try again', lsStars: 'Left', lsStuck: 'Tap Restart and try again', lsDone: 'Lesson complete!', lsNext: 'Next lesson', lsAll: 'All lessons complete!', lsStale: 'That is stalemate, a draw. Try again', step: 'step',
+    today: 'Today', min: 'min', streak: 'Day streak', solved: 'Puzzles solved', week: 'Minutes, last 7 days', byLevel: 'Games vs computer', wins: 'Wins', draws: 'Draws', losses: 'Losses', noGames: 'Play a first game and it will show up here.', accuracy: 'Puzzle accuracy', change: 'Rating, last 7 days', lsCount: 'Lessons', days: 'd',
+    pinNew: 'Create a parent PIN', pinAgain: 'Repeat the PIN', pinEnter: 'Parent PIN', pinBad: 'Wrong PIN', pinDiff: 'The PINs did not match, start again', pinWait: 'Too many tries. Wait one minute', pinNote: 'Remember this PIN: it cannot be recovered. The only way to reset it is to delete the game data, including progress.',
+    limit: 'Time per day', off: 'Off', pzFirst: 'Puzzles first', pzFirstNote: 'How many puzzles to solve before games against the computer open.', aids: 'Hints and undo', yes: 'Yes', no: 'No', maxLevel: 'Child can change the level', changePin: 'Change PIN', extra: '+15 minutes today', extraDone: '15 minutes added', report: 'Report', settings: 'Settings',
+    upTitle: 'That is it for today!', upText: 'Time is up. Your game is saved, come back tomorrow.', left: 'Left today', needPz: 'Puzzles first', needPzText: 'Solve this many more to open the game:', goPz: 'Go to puzzles', soon: '5 minutes left',
     close: 'Close', computer: 'Computer', you: 'You', check: 'Check!',
     pzFind: 'Find the best move for', pzWhite: 'White', pzBlack: 'Black', pzRight: 'Correct! Keep going', pzSolved: 'Solved!',
     pzWrong: 'Not that one. Try again', pzShow: 'Solution', pzNext: 'Next', rating: 'Rating', pzShown: 'Solution shown', pzLabel: 'puzzle',
@@ -51,9 +66,29 @@ const DICT = {
 /* ---------- storage ---------- */
 const KEY = 'chess.v1';
 function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
-const store = Object.assign({ lang: 'en', level: 3, color: 'w', pzRating: 800, pzSeen: [], saved: null }, load());
+const store = Object.assign({ lang: 'en', level: 3, color: 'w', pzRating: 800, pzSeen: [], saved: null, sound: true, days: {}, lessons: {}, pin: null, par: {} }, load());
+store.par = Object.assign({ limit: 0, pzFirst: 0, aids: true, pickLevel: true }, store.par);
+if (store.saved && store.saved.mode !== 'bot') store.saved = null;
 function persist() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
 const t = (k) => DICT[store.lang][k];
+const L = (pair) => pair[store.lang === 'ru' ? 1 : 0];
+
+/* ---------- daily log ---------- */
+function dayKey(back) { const d = new Date(); d.setHours(12); d.setDate(d.getDate() - (back || 0)); const z = (n) => (n < 10 ? '0' : '') + n; return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
+const EMPTY = { s: 0, ok: 0, bad: 0, ls: 0, x: 0, g: {} };
+function day(back) { return store.days[dayKey(back)] || EMPTY; }
+function today() {
+  const k = dayKey();
+  if (!store.days[k]) {
+    store.days[k] = { s: 0, ok: 0, bad: 0, ls: 0, x: 0, g: {}, r0: Math.round(store.pzRating) };
+    const ks = Object.keys(store.days).sort(); while (ks.length > 400) delete store.days[ks.shift()];
+  }
+  return store.days[k];
+}
+const active = (d) => d.ok + d.ls > 0 || Object.keys(d.g).length > 0;
+function streak() { let n = 0, i = active(day(0)) ? 0 : 1; while (i < 400 && active(day(i))) { n++; i++; } return n; }
+/* days[k].g[level] = [wins, draws, losses] */
+function logGame(res) { const g = today().g; if (!g[S.level]) g[S.level] = [0, 0, 0]; g[S.level][res]++; persist(); }
 
 /* ---------- engine ---------- */
 const LEVELS = [
@@ -86,83 +121,241 @@ class Engine {
 }
 const engine = new Engine();
 
-/* ---------- sound ---------- */
-let actx = null;
-function beep(cap) {
-  try {
-    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-    const o = actx.createOscillator(), g = actx.createGain();
-    o.type = 'triangle'; o.frequency.value = cap ? 220 : 330;
-    g.gain.setValueAtTime(0.25, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.12);
-    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + 0.13);
-  } catch (e) {}
-}
+soundInit(() => store.sound);
 
 /* ---------- state ---------- */
 const S = {
   mode: null, game: Chess(), orient: 'w', bot: 'b', level: 3,
   sel: null, targets: [], last: null, hint: null, thinking: false, over: null,
-  pz: null, msg: '', msgCls: '',
+  pz: null, ls: null, msg: '', msgCls: '', anim: null, counted: false,
 };
 const FILES = 'abcdefgh';
 const $ = (s) => document.querySelector(s);
 const app = () => $('#app');
 
 /* ---------- screens ---------- */
+const SND_ON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg>';
+const SND_OFF = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>';
+const STAR = '<div class="star"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.5l-5.9 3.2 1.2-6.6L2.5 9.5l6.6-.9z" fill="#ffc93c" stroke="#b97a00" stroke-width="1.2" stroke-linejoin="round"/></svg></div>';
+const lsDoneCount = () => LESSONS.filter((l) => store.lessons[l.id]).length;
+const pzLeft = () => Math.max(0, store.par.pzFirst - day(0).ok);
+const minLeft = () => Math.ceil((store.par.limit * 60 + day(0).x * 60 - day(0).s) / 60);
+
 function home() {
-  engine.stop(); S.mode = null;
-  const lv = store.level;
+  engine.stop(); clearFx(); S.mode = null; S.thinking = false;
+  const lv = store.level, pick = store.par.pickLevel;
   app().innerHTML = `
   <div class="home">
     <div class="logo"><div class="pc wn"></div><h1>${t('title')}</h1></div>
+    ${store.par.limit ? `<div class="left">${t('left')}: <b>${Math.max(0, minLeft())} ${t('min')}</b></div>` : ''}
     ${store.saved ? `<button class="big primary" data-a="continue">${t('cont')}</button>` : ''}
+    <div class="duo">
+      <button class="tile" data-a="puzzle"><div class="pc wq"></div><b>${t('puzzles')}</b><span>${Math.round(store.pzRating)}</span></button>
+      <button class="tile" data-a="lessons"><div class="pc wb"></div><b>${t('lessons')}</b><span>${lsDoneCount()} / ${LESSONS.length}</span></button>
+    </div>
     <div class="card">
       <div class="lbl">${t('playBot')}</div>
       <div class="lbl sm">${t('level')}: <b>${lv}. ${t('levels')[lv - 1]}</b></div>
-      <div class="chips">${LEVELS.map((_, i) => `<button class="chip ${i + 1 === lv ? 'on' : ''}" data-lv="${i + 1}">${i + 1}</button>`).join('')}</div>
+      ${pick ? `<div class="chips">${LEVELS.map((_, i) => `<button class="chip ${i + 1 === lv ? 'on' : ''}" data-lv="${i + 1}">${i + 1}</button>`).join('')}</div>` : ''}
       <div class="lbl sm">${t('color')}</div>
       <div class="chips">${['w', 'r', 'b'].map((c) => `<button class="chip wide ${store.color === c ? 'on' : ''}" data-col="${c}">${c === 'w' ? t('white') : c === 'b' ? t('black') : t('random')}</button>`).join('')}</div>
       <button class="big primary" data-a="bot">${t('start')}</button>
     </div>
-    <button class="big" data-a="pvp">${t('playFriend')}</button>
-    <button class="big" data-a="puzzle">${t('puzzles')} · ${Math.round(store.pzRating)}</button>
+    <button class="big" data-a="progress">${t('progress')}</button>
     <div class="row foot">
-      <button class="link" data-a="help">${t('lockHelp')}</button>
+      <button class="link" data-a="parents">${t('parents')}</button>
+      <button class="link" data-a="sound">${store.sound ? t('soundOn') : t('soundOff')}</button>
       <button class="link" data-a="lang">${store.lang === 'ru' ? 'English' : 'Русский'}</button>
     </div>
-  </div>`;
+  </div><div id="modal"></div>`;
   app().onclick = (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.lv) { store.level = +b.dataset.lv; persist(); home(); return; }
     if (b.dataset.col) { store.color = b.dataset.col; persist(); home(); return; }
     const a = b.dataset.a;
-    if (a === 'continue') resume();
-    else if (a === 'bot') startGame('bot');
-    else if (a === 'pvp') startGame('pvp');
+    if (a === 'continue') tryBot(true);
+    else if (a === 'bot') tryBot();
     else if (a === 'puzzle') startPuzzle();
-    else if (a === 'help') help();
+    else if (a === 'lessons') lessonList();
+    else if (a === 'progress') progress();
+    else if (a === 'parents') askPin(parents);
+    else if (a === 'sound') { store.sound = !store.sound; persist(); home(); play('move'); }
+    else if (a === 'modalclose') $('#modal').innerHTML = '';
     else if (a === 'lang') { store.lang = store.lang === 'ru' ? 'en' : 'ru'; persist(); home(); }
   };
 }
 
-function help() {
-  app().innerHTML = `<div class="home help"><h2>${t('lockTitle')}</h2><p>${t('install')}</p><p>${t('lockIos')}</p><p>${t('lockAndroid')}</p><button class="big" data-a="back">${t('back')}</button></div>`;
+function tryBot(cont) {
+  if (gate()) return;
+  if (pzLeft()) {
+    if (S.mode) home();
+    $('#modal').innerHTML = `<div class="ov"><div class="dlg"><h2>${t('needPz')}</h2><p>${t('needPzText')} <b>${pzLeft()}</b></p><button class="big primary" data-a="puzzle">${t('goPz')}</button><button class="big" data-a="modalclose">${t('close')}</button></div></div>`;
+    return;
+  }
+  if (cont) resume(); else startGame('bot');
+}
+
+/* ---------- progress ---------- */
+function report() {
+  let g = {}, ok = 0, bad = 0;
+  Object.keys(store.days).forEach((k) => { const d = store.days[k]; ok += d.ok; bad += d.bad; Object.keys(d.g).forEach((l) => { g[l] = g[l] || [0, 0, 0]; d.g[l].forEach((n, i) => { g[l][i] += n; }); }); });
+  const week = [6, 5, 4, 3, 2, 1, 0].map((i) => { const d = new Date(); d.setHours(12); d.setDate(d.getDate() - i); return { m: Math.round(day(i).s / 60), n: d.toLocaleDateString(store.lang, { weekday: 'short' }) }; });
+  const top = Math.max(10, ...week.map((w) => w.m)), lv = Object.keys(g).sort((a, b) => a - b);
+  let first = null; for (let i = 6; i >= 0 && first === null; i--) if (day(i).r0) first = day(i).r0;
+  const diff = first === null ? 0 : Math.round(store.pzRating) - first;
+  const tile = (v, l) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`;
+  return `
+    <div class="stats">
+      ${tile(Math.round(day(0).s / 60) + ' ' + t('min'), t('today'))}${tile(streak(), t('streak'))}
+      ${tile(ok, t('solved'))}${tile(ok + bad ? Math.round(100 * ok / (ok + bad)) + '%' : '–', t('accuracy'))}
+      ${tile(Math.round(store.pzRating) + (diff ? ` <i class="${diff > 0 ? 'up' : 'dn'}">${diff > 0 ? '+' : '−'}${Math.abs(diff)}</i>` : ''), t('change'))}${tile(lsDoneCount() + ' / ' + LESSONS.length, t('lsCount'))}
+    </div>
+    <div class="card"><div class="lbl">${t('week')}</div>
+      <div class="bars">${week.map((w) => `<div class="col"><em>${w.m || ''}</em><div class="barv" style="height:${Math.round(76 * w.m / top)}px"></div><span>${w.n}</span></div>`).join('')}</div>
+    </div>
+    <div class="card"><div class="lbl">${t('byLevel')}</div>
+      ${lv.length ? `<table><tr><th>${t('level')}</th><th>${t('wins')}</th><th>${t('draws')}</th><th>${t('losses')}</th></tr>${lv.map((l) => `<tr><td>${l}. ${t('levels')[l - 1]}</td>${g[l].map((n) => `<td>${n}</td>`).join('')}</tr>`).join('')}</table>` : `<div class="lbl sm">${t('noGames')}</div>`}
+    </div>`;
+}
+const head = (title) => `<div class="bar"><button class="ic" data-a="back" aria-label="${t('back')}">‹</button><div class="ttl">${title}</div><div class="ic"></div></div>`;
+function progress() {
+  app().innerHTML = `<div class="home">${head(t('progress'))}${report()}</div>`; window.scrollTo(0, 0);
   app().onclick = (e) => { if (e.target.closest('[data-a=back]')) home(); };
 }
 
+/* ---------- parents ---------- */
+let tries = 0, waitTill = 0;
+function pinPad(title, note, cb, back) {
+  let v = '';
+  app().innerHTML = `<div class="home pin">${head(title)}<div class="dots" id="dots"></div><div class="status" id="pinmsg"></div>
+    <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map((n) => (n === '' ? '<span></span>' : `<button data-n="${n}">${n}</button>`)).join('')}</div>${note ? `<p>${note}</p>` : ''}</div>`;
+  const draw = () => { $('#dots').innerHTML = [0, 1, 2, 3].map((i) => `<i class="${i < v.length ? 'on' : ''}"></i>`).join(''); };
+  draw();
+  app().onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.a === 'back') { back(); return; }
+    if (v.length >= 4) return;
+    v = b.dataset.n === '⌫' ? v.slice(0, -1) : v + b.dataset.n; draw();
+    if (v.length === 4) { const x = v; setTimeout(() => { const err = cb(x); if (err) { v = ''; draw(); const m = $('#pinmsg'); m.textContent = err; m.className = 'status bad'; } }, 120); }
+  };
+}
+function leave() { home(); gate(); }
+function newPin(done) {
+  hideGate();
+  const first = (msg) => {
+    pinPad(t('pinNew'), t('pinNote'), (a) => { pinPad(t('pinAgain'), '', (b) => { if (a !== b) { first(t('pinDiff')); return null; } store.pin = a; persist(); done(); return null; }, leave); return null; }, leave);
+    if (msg) { $('#pinmsg').textContent = msg; $('#pinmsg').className = 'status bad'; }
+  };
+  first();
+}
+function askPin(done) {
+  if (!store.pin) { newPin(done); return; }
+  engine.stop(); S.mode = null; hideGate();
+  pinPad(t('pinEnter'), '', (v) => {
+    if (Date.now() < waitTill) return t('pinWait');
+    if (v !== store.pin) { if (++tries >= 5) { tries = 0; waitTill = Date.now() + 60000; return t('pinWait'); } return t('pinBad'); }
+    tries = 0; done(); return null;
+  }, leave);
+}
+function parents(note) {
+  const p = store.par;
+  const chips = (k, opts) => `<div class="chips">${opts.map(([v, l]) => `<button class="chip wide ${p[k] === v ? 'on' : ''}" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
+  const yn = [[true, t('yes')], [false, t('no')]];
+  app().innerHTML = `<div class="home">${head(t('parents'))}
+    <div class="card"><div class="lbl">${t('limit')}, ${t('min')}</div>${chips('limit', [[0, t('off')], [15, 15], [30, 30], [45, 45], [60, 60], [90, 90]])}
+      ${p.limit ? `<button class="big" data-a="extra">${note || t('extra')}</button>` : ''}
+      <div class="lbl">${t('pzFirst')}</div><div class="lbl sm">${t('pzFirstNote')}</div>${chips('pzFirst', [[0, t('off')], [3, 3], [5, 5], [10, 10]])}
+      <div class="lbl">${t('maxLevel')}</div>${chips('pickLevel', yn)}
+      ${p.pickLevel ? '' : `<div class="chips">${LEVELS.map((_, i) => `<button class="chip ${i + 1 === store.level ? 'on' : ''}" data-lv="${i + 1}">${i + 1}</button>`).join('')}</div>`}
+      <div class="lbl">${t('aids')}</div>${chips('aids', yn)}</div>
+    <h2>${t('report')}</h2>${report()}
+    <button class="big" data-a="help">${t('lockHelp')}</button>
+    <button class="link" data-a="pin">${t('changePin')}</button></div>`;
+  app().onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const a = b.dataset.a, y = window.scrollY;
+    if (b.dataset.k) { const v = b.dataset.v; p[b.dataset.k] = v === 'true' ? true : v === 'false' ? false : +v; warned = false; persist(); parents(); window.scrollTo(0, y); }
+    else if (b.dataset.lv) { store.level = +b.dataset.lv; persist(); parents(); window.scrollTo(0, y); }
+    else if (a === 'extra') { today().x += 15; warned = false; persist(); parents(t('extraDone')); window.scrollTo(0, y); }
+    else if (a === 'help') help();
+    else if (a === 'pin') newPin(parents);
+    else if (a === 'back') leave();
+  };
+}
+function help() {
+  app().innerHTML = `<div class="home help">${head(t('lockTitle'))}<p>${t('install')}</p><p>${t('lockIos')}</p><p>${t('lockAndroid')}</p></div>`; window.scrollTo(0, 0);
+  app().onclick = (e) => { if (e.target.closest('[data-a=back]')) parents(); };
+}
+
+/* ---------- time limit ---------- */
+let lastTouch = Date.now(), warned = false, ticks = 0;
+['pointerdown', 'touchstart'].forEach((ev) => document.addEventListener(ev, () => { lastTouch = Date.now(); }, { passive: true }));
+function hideGate() { const g = $('#gate'); if (g) g.parentNode.removeChild(g); }
+function gate() {
+  if (!store.par.limit || minLeft() > 0) { hideGate(); return false; }
+  if ($('#gate')) return true;
+  const g = document.createElement('div'); g.id = 'gate';
+  g.innerHTML = `<div class="pc bk"></div><h2>${t('upTitle')}</h2><p>${t('upText')}</p><button class="link">${t('parents')}</button>`;
+  g.querySelector('button').onclick = () => askPin(parents);
+  document.body.appendChild(g); return true;
+}
+/* counts only real play: a game, puzzle or lesson on screen and a touch in the last two minutes */
+function tick() {
+  if (document.hidden) return;
+  if ($('#gate')) { gate(); return; }
+  if (!S.mode || Date.now() - lastTouch > 120000) return;
+  today().s++; if (++ticks % 10 === 0) persist();
+  if (!store.par.limit) return;
+  if (minLeft() <= 0) { persist(); gate(); } else if (minLeft() <= 5 && !warned) { warned = true; toast(t('soon')); }
+}
+document.addEventListener('visibilitychange', persist);
+
+/* ---------- effects ---------- */
+function toast(text) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = text; document.body.appendChild(d); setTimeout(() => d.parentNode.removeChild(d), 3500); }
+function cell(sq) { return $(`[data-sq=${sq}]`); }
+function slide(from, to) {
+  const a = cell(from), b = cell(to), pc = b && b.querySelector('.pc'); if (!a || !pc) return;
+  const x = a.getBoundingClientRect(), y = b.getBoundingClientRect();
+  pc.style.transition = 'none'; pc.style.zIndex = 6; pc.style.transform = `translate(${x.left - y.left}px,${x.top - y.top}px)`;
+  pc.getBoundingClientRect();
+  pc.style.transition = 'transform .2s ease-out'; pc.style.transform = 'none';
+  setTimeout(() => { pc.style.zIndex = ''; pc.style.transition = ''; pc.style.transform = ''; }, 230);
+}
+function animate(m) {
+  slide(m.from, m.to);
+  const fl = m.flags || '', r = m.from[1];
+  if (fl.indexOf('k') >= 0) slide('h' + r, 'f' + r);
+  if (fl.indexOf('q') >= 0) slide('a' + r, 'd' + r);
+  if (m.captured) {
+    const el = cell(fl.indexOf('e') >= 0 ? m.to[0] + r : m.to), g = document.createElement('div');
+    g.className = `pc ghost ${m.color === 'w' ? 'b' : 'w'}${m.captured}`; el.appendChild(g); setTimeout(() => { if (g.parentNode) g.parentNode.removeChild(g); }, 300);
+  }
+}
+function shake() { const b = $('#board'); b.classList.remove('shake'); b.getBoundingClientRect(); b.classList.add('shake'); }
+function burst(sq) { const el = cell(sq); if (!el) return; const d = document.createElement('div'); d.className = 'burst'; el.appendChild(d); setTimeout(() => { if (d.parentNode) d.parentNode.removeChild(d); }, 700); }
+function clearFx() { const c = $('.confetti'); if (c) c.parentNode.removeChild(c); }
+function confetti() {
+  clearFx();
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const w = document.createElement('div'); w.className = 'confetti'; const col = ['#81b64c', '#ffc93c', '#e8e6e3', '#5fa8e8', '#e8735f'];
+  for (let i = 0; i < 40; i++) w.innerHTML += `<i style="left:${Math.random() * 100}%;background:${col[i % 5]};animation-delay:${Math.random() * 0.6}s;animation-duration:${1.6 + Math.random()}s"></i>`;
+  document.body.appendChild(w); setTimeout(() => { if (w.parentNode) w.parentNode.removeChild(w); }, 3400);
+}
+
 function gameShell() {
-  const pz = S.mode === 'puzzle';
+  const pz = S.mode === 'puzzle', ls = S.mode === 'lesson', aids = store.par.aids;
+  const btn = (a, k) => `<button data-a="${a}">${t(k)}</button>`;
   app().innerHTML = `
-  <div class="game">
-    <div class="bar"><button class="ic" data-a="home">‹</button><div class="ttl" id="ttl"></div><div class="ic"></div></div>
-    <div class="player" id="ptop"></div>
+  <div class="game ${S.mode}">
+    <div class="bar"><button class="ic" data-a="${ls ? 'lessons' : 'home'}" aria-label="${t('back')}">‹</button><div class="ttl" id="ttl"></div><button class="ic snd" data-a="sound" aria-label="${store.sound ? t('soundOn') : t('soundOff')}">${store.sound ? SND_ON : SND_OFF}</button></div>
+    ${ls ? `<div class="teach" id="teach"></div>` : `<div class="player" id="ptop"></div>`}
     <div class="board" id="board"></div>
-    <div class="player" id="pbot"></div>
+    ${ls ? '' : `<div class="player" id="pbot"></div>`}
     <div class="status" id="status"></div>
-    <div class="moves" id="moves"></div>
-    <div class="tools">${pz
-      ? `<button data-a="show">${t('pzShow')}</button><button data-a="next">${t('pzNext')}</button><button data-a="flip">${t('flip')}</button>`
-      : `<button data-a="undo">${t('undo')}</button>${S.mode === 'bot' ? `<button data-a="hint">${t('hint')}</button>` : ''}<button data-a="flip">${t('flip')}</button><button data-a="new">${t('newGame')}</button>`}</div>
+    ${pz || ls ? '' : `<div class="moves" id="moves"></div>`}
+    <div class="tools">${pz ? btn('show', 'pzShow') + btn('flip', 'flip') + btn('next', 'pzNext')
+      : ls ? btn('lsrestart', 'restart') + btn('lsnext', 'next')
+      : (aids ? btn('undo', 'undo') + btn('hint', 'hint') : '') + btn('flip', 'flip') + btn('new', 'newGame')}</div>
   </div><div id="modal"></div>`;
   const board = $('#board');
   for (let i = 0; i < 64; i++) { const d = document.createElement('div'); d.className = 'sq'; board.appendChild(d); }
@@ -176,7 +369,12 @@ function gameShell() {
     else if (a === 'flip') { S.orient = S.orient === 'w' ? 'b' : 'w'; render(); }
     else if (a === 'undo') undo();
     else if (a === 'hint') hint();
-    else if (a === 'new') startGame(S.mode);
+    else if (a === 'new') tryBot();
+    else if (a === 'sound') { store.sound = !store.sound; persist(); b.innerHTML = store.sound ? SND_ON : SND_OFF; play('move'); }
+    else if (a === 'lessons') lessonList();
+    else if (a === 'lsrestart') startStep(S.ls.li, S.ls.si);
+    else if (a === 'lsnext') lsAdvance();
+    else if (a === 'lsnextlesson') startStep(S.ls.li + 1, 0);
     else if (a === 'show') pzShow();
     else if (a === 'next') startPuzzle();
     else if (a === 'modalclose') $('#modal').innerHTML = '';
@@ -186,12 +384,11 @@ function gameShell() {
 /* ---------- games ---------- */
 function startGame(mode, saved) {
   engine.stop();
-  S.mode = mode; S.game = Chess(); S.sel = null; S.targets = []; S.last = null; S.hint = null; S.over = null; S.thinking = false;
-  if (mode === 'bot') {
-    S.level = store.level;
-    const c = store.color === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : store.color;
-    S.bot = c === 'w' ? 'b' : 'w'; S.orient = c;
-  } else { S.orient = 'w'; S.bot = null; }
+  if (gate()) return;
+  clearFx(); S.msg = ''; S.msgCls = ''; S.mode = mode; S.counted = false; S.anim = null; S.game = Chess(); S.sel = null; S.targets = []; S.last = null; S.hint = null; S.over = null; S.thinking = false;
+  S.level = store.level;
+  const c = store.color === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : store.color;
+  S.bot = c === 'w' ? 'b' : 'w'; S.orient = c;
   if (saved) {
     S.level = saved.level || S.level; S.bot = saved.bot; S.orient = saved.orient || 'w';
     try { for (const m of saved.moves) S.game.move(m); } catch (e) {}
@@ -201,7 +398,7 @@ function startGame(mode, saved) {
 }
 function resume() { const s = store.saved; if (s) startGame(s.mode, s); else home(); }
 function save() {
-  if (S.mode === 'bot' || S.mode === 'pvp') {
+  if (S.mode === 'bot') {
     store.saved = S.game.isGameOver() ? null : { mode: S.mode, bot: S.bot, level: S.level, orient: S.orient, moves: S.game.history() };
     persist();
   }
@@ -211,7 +408,7 @@ function playerTurn() {
   if (S.thinking || S.over) return false;
   if (S.mode === 'bot') return S.game.turn() !== S.bot;
   if (S.mode === 'puzzle') return S.pz && !S.pz.busy && !S.pz.done && S.game.turn() === S.pz.side;
-  return true;
+  return S.mode === 'lesson' && !S.ls.busy && !S.ls.done;
 }
 
 function tap(sq) {
@@ -240,11 +437,12 @@ function promoPick(from, to) {
   };
 }
 
-function doMove(mv, silent) {
+function moved(m) { S.anim = m; play(S.game.inCheck() && !S.game.isCheckmate() ? 'check' : m.captured ? 'capture' : 'move'); }
+function doMove(mv) {
   let m;
   try { m = S.game.move(mv); } catch (e) { render(); return null; }
-  S.last = [m.from, m.to]; S.hint = null;
-  if (!silent) beep(!!m.captured);
+  S.last = [m.from, m.to]; S.hint = null; moved(m);
+  if (S.mode === 'lesson') { lsCheck(m); return m; }
   if (S.mode === 'puzzle') { render(); pzCheck(m); return m; }
   save(); render(); afterMove();
   return m;
@@ -252,7 +450,10 @@ function doMove(mv, silent) {
 
 function afterMove(initial) {
   const g = S.game;
-  if (g.isGameOver()) { S.over = resultText(); render(); if (!initial) setTimeout(showOver, 350); return; }
+  if (g.isGameOver()) { S.over = resultText(); render(); if (!initial) {
+      if (!S.counted) { S.counted = true; logGame(S.over.res); }
+      setTimeout(() => { if (S.over && S.mode === 'bot') { play(S.over.res === 0 ? 'win' : S.over.res === 2 ? 'lose' : 'good'); if (S.over.res === 0) confetti(); showOver(); } }, 500);
+    } return; }
   if (S.mode === 'bot' && g.turn() === S.bot) botMove();
 }
 
@@ -292,12 +493,11 @@ function resultText() {
   const g = S.game;
   if (g.isCheckmate()) {
     const winner = g.turn() === 'w' ? 'b' : 'w';
-    if (S.mode === 'bot') return { big: winner === S.bot ? t('youLose') : t('youWin'), small: t('mate') };
-    return { big: winner === 'w' ? t('whiteWins') : t('blackWins'), small: t('mate') };
+    return { res: winner === S.bot ? 2 : 0, big: winner === S.bot ? t('youLose') : t('youWin'), small: t('mate') };
   }
   let why = t('fifty');
   if (g.isStalemate()) why = t('stalemate'); else if (g.isThreefoldRepetition()) why = t('repetition'); else if (g.isInsufficientMaterial()) why = t('material');
-  return { big: t('draw'), small: why };
+  return { res: 1, big: t('draw'), small: why };
 }
 function showOver() {
   if (!S.over) return;
@@ -309,6 +509,7 @@ let PUZ = null;
 function startPuzzle() {
   engine.stop();
   if (!PUZ) { fetch('puzzles.json').then((r) => r.json()).then((d) => { PUZ = d; startPuzzle(); }).catch(() => home()); return; }
+  if (gate()) return;
   const r = store.pzRating, seen = new Set(store.pzSeen);
   let pool = [];
   for (let w = 100; pool.length < 5 && w < 3000; w += 100) pool = PUZ.map((p, i) => i).filter((i) => !seen.has(i) && Math.abs(PUZ[i][2] - r) <= w);
@@ -329,9 +530,9 @@ function pzAuto() {
   if (!pz.msgSet) { S.msg = t('pzFind') + ' ' + (pz.side === 'w' ? t('pzWhite') : t('pzBlack')); S.msgCls = ''; pz.msgSet = true; }
   render();
 }
-function doMoveRaw(mv) { const m = S.game.move(mv); S.last = [m.from, m.to]; beep(!!m.captured); return m; }
+function doMoveRaw(mv) { const m = S.game.move(mv); S.last = [m.from, m.to]; moved(m); return m; }
 function pzScore(win) {
-  const pz = S.pz; if (pz.scored) return; pz.scored = true;
+  const pz = S.pz; if (pz.scored) return; pz.scored = true; const d = today(); if (win) d.ok++; else d.bad++;
   const exp = 1 / (1 + Math.pow(10, (pz.rating - store.pzRating) / 400));
   store.pzRating = Math.max(400, Math.min(2800, store.pzRating + 32 * ((win ? 1 : 0) - exp)));
   store.pzSeen.push(pz.idx); if (store.pzSeen.length > 2500) store.pzSeen.shift(); persist();
@@ -341,12 +542,12 @@ function pzCheck(m) {
   const got = m.from + m.to + (m.promotion || '');
   if (got === exp || S.game.isCheckmate()) {
     pz.i++;
-    if (pz.i >= pz.moves.length || S.game.isCheckmate()) { pz.done = true; pzScore(true); S.msg = t('pzSolved') + ' ' + t('rating') + ': ' + Math.round(store.pzRating); S.msgCls = 'ok'; render(); return; }
+    if (pz.i >= pz.moves.length || S.game.isCheckmate()) { pz.done = true; pzScore(true); S.msg = t('pzSolved') + ' ' + t('rating') + ': ' + Math.round(store.pzRating); S.msgCls = 'ok'; setTimeout(() => play('good'), 180); render(); burst(m.to); return; }
     S.msg = t('pzRight'); S.msgCls = 'ok'; pz.busy = true; render();
     setTimeout(() => { if (S.pz === pz) pzAuto(); }, 450);
   } else {
-    pzScore(false); S.msg = t('pzWrong'); S.msgCls = 'bad'; pz.busy = true; render();
-    setTimeout(() => { if (S.pz !== pz) return; S.game.undo(); const h = S.game.history({ verbose: true }); S.last = h.length ? [h[h.length - 1].from, h[h.length - 1].to] : null; pz.busy = false; render(); }, 700);
+    pzScore(false); S.msg = t('pzWrong'); S.msgCls = 'bad'; pz.busy = true; setTimeout(() => play('bad'), 150); render(); shake();
+    setTimeout(() => { if (S.pz !== pz) return; S.game.undo(); S.anim = { from: m.to, to: m.from }; const h = S.game.history({ verbose: true }); S.last = h.length ? [h[h.length - 1].from, h[h.length - 1].to] : null; pz.busy = false; render(); }, 700);
   }
 }
 function pzShow() {
@@ -354,6 +555,64 @@ function pzShow() {
   pzScore(false); pz.busy = true; pz.done = true; S.msg = t('pzShown'); S.msgCls = '';
   const step = () => { if (S.pz !== pz || pz.i >= pz.moves.length) { render(); return; } doMoveRaw(uciMove(pz.moves[pz.i])); pz.i++; render(); setTimeout(step, 700); };
   step();
+}
+
+/* ---------- lessons ---------- */
+function lessonList() {
+  engine.stop(); clearFx(); S.mode = null;
+  let nextUp = LESSONS.findIndex((l) => !store.lessons[l.id]);
+  app().innerHTML = `<div class="home">${head(t('lessons'))}<div class="lslist">${LESSONS.map((l, i) => `<button class="lsitem ${i === nextUp ? 'cur' : ''}" data-i="${i}"><div class="pc ${l.icon}"></div><b>${L(l.name)}</b>${store.lessons[l.id] ? '<span class="tick">✓</span>' : ''}</button>`).join('')}</div></div>`;
+  window.scrollTo(0, 0);
+  app().onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'back') home(); else startStep(+b.dataset.i, 0); };
+}
+function startStep(li, si) {
+  engine.stop(); clearFx(); if (gate()) return;
+  const st = LESSONS[li].steps[si];
+  S.mode = 'lesson'; S.sel = null; S.targets = []; S.last = null; S.hint = null; S.over = null; S.thinking = false; S.anim = null; S.msg = ''; S.msgCls = ''; S.orient = 'w';
+  S.game = st.stars ? FreeBoard(st.fen) : Chess(st.fen);
+  S.ls = { li, si, st, stars: (st.stars || []).slice(), i: 0, done: false, busy: !!st.pre };
+  const ls = S.ls; gameShell(); render();
+  if (st.pre) setTimeout(() => { if (S.ls !== ls || S.mode !== 'lesson') return; doMoveRaw(uciMove(st.pre)); ls.busy = false; render(); }, 700);
+}
+function lsFinish(m) {
+  const { li, si } = S.ls; S.ls.done = true; S.msg = t('lsGood'); S.msgCls = 'ok';
+  setTimeout(() => play('good'), 180); render(); burst(m.to);
+  if (si === LESSONS[li].steps.length - 1) { if (!store.lessons[LESSONS[li].id]) { store.lessons[LESSONS[li].id] = 1; today().ls++; } persist(); }
+}
+function lsAdvance() {
+  const { li, si, done } = S.ls; if (!done) return;
+  if (si < LESSONS[li].steps.length - 1) { startStep(li, si + 1); return; }
+  const last = li === LESSONS.length - 1; play('win'); confetti();
+  $('#modal').innerHTML = `<div class="ov"><div class="dlg"><h2>${last && lsDoneCount() === LESSONS.length ? t('lsAll') : t('lsDone')}</h2>${last ? '' : `<button class="big primary" data-a="lsnextlesson">${t('lsNext')}</button>`}<button class="big" data-a="lessons">${t('lessons')}</button></div></div>`;
+}
+function lsBack(m, msg) {
+  const ls = S.ls; ls.busy = true; S.msg = msg; S.msgCls = 'bad'; setTimeout(() => play('bad'), 150); render(); shake();
+  setTimeout(() => { if (S.ls !== ls || S.mode !== 'lesson') return; S.game.undo(); S.anim = { from: m.to, to: m.from }; S.last = null; ls.busy = false; render(); }, 800);
+}
+function lsCheck(m) {
+  const ls = S.ls, st = ls.st, g = S.game;
+  if (st.stars) {
+    const k = ls.stars.indexOf(m.to); if (k >= 0) { ls.stars.splice(k, 1); play('star'); }
+    const n = ls.stars.length + g.enemies();
+    if (!n) { lsFinish(m); return; }
+    const can = g.board()[0].some((c) => c.color === 'w' && g.moves({ square: c.square }).length);
+    S.msg = can ? t('lsStars') + ': ' + n : t('lsStuck'); S.msgCls = can ? '' : 'bad'; render(); return;
+  }
+  const u = m.from + m.to; let ok;
+  if (ls.i) ok = u === st.then[ls.i];
+  else if (st.goal) ok = st.goal === 'any' || (st.goal === 'mate' ? g.isCheckmate() : g.inCheck());
+  else ok = st.ok.indexOf(u) >= 0;
+  if (!ok) { lsBack(m, g.isStalemate() ? t('lsStale') : t('lsWrong')); return; }
+  if (!st.then || ls.i >= st.then.length - 1) { lsFinish(m); return; }
+  const at = ls.i ? ls.i + 1 : 0; ls.busy = true; S.msg = t('pzRight'); S.msgCls = 'ok'; render();
+  setTimeout(() => { if (S.ls !== ls || S.mode !== 'lesson') return; doMoveRaw(uciMove(st.then[at])); ls.i = at + 1; ls.busy = false; render(); }, 800);
+}
+function lsRender() {
+  const { li, si, st, done, stars } = S.ls, l = LESSONS[li], n = l.steps.length;
+  $('#ttl').textContent = L(l.name) + (n > 1 ? ` · ${si + 1}/${n}` : '');
+  $('#teach').textContent = L(st.t);
+  const se = $('#status'); se.textContent = S.msg; se.className = 'status ' + S.msgCls;
+  $('.tools [data-a=lsnext]').className = done ? 'go' : 'dim';
 }
 
 /* ---------- render ---------- */
@@ -377,33 +636,37 @@ function render() {
     if (kingSq === sq) cls += ' chk';
     el.className = cls;
     let html = p ? `<div class="pc ${p.color}${p.type}"></div>` : '';
+    if (S.mode === 'lesson' && S.ls.stars.indexOf(sq) >= 0) html += STAR;
     if (f === 0) html += `<span class="co r">${rank}</span>`;
     if (r === 7) html += `<span class="co f">${FILES[file]}</span>`;
     if (el._h !== html) { el.innerHTML = html; el._h = html; }
   }
+  if (S.anim) { const m = S.anim; S.anim = null; animate(m); }
+  if (S.mode === 'lesson') { lsRender(); return; }
   // players + material
   let mat = 0; for (const row of g.board()) for (const c of row) if (c) mat += (c.color === 'w' ? 1 : -1) * VAL[c.type];
-  const name = (c) => S.mode === 'bot' ? (c === S.bot ? `${t('computer')} · ${S.level}. ${t('levels')[S.level - 1]}` : t('you')) : (c === 'w' ? t('white') : t('black'));
+  const name = (c) => (c === S.bot ? `${t('computer')} · ${S.level}. ${t('levels')[S.level - 1]}` : t('you'));
   const adv = (c) => { const v = c === 'w' ? mat : -mat; return v > 0 ? ` <span class="adv">+${v}</span>` : ''; };
   const top = S.orient === 'w' ? 'b' : 'w', bot = S.orient;
   const dot = (c) => `<span class="dotc ${c} ${g.turn() === c && !S.over ? 'on' : ''}"></span>`;
   if (S.mode === 'puzzle') { $('#ptop').innerHTML = ''; $('#pbot').innerHTML = `${t('rating')}: <b>${Math.round(store.pzRating)}</b> · ${t('pzLabel')} ${S.pz ? S.pz.rating : ''}`; }
   else { $('#ptop').innerHTML = dot(top) + name(top) + adv(top); $('#pbot').innerHTML = dot(bot) + name(bot) + adv(bot); }
-  $('#ttl').textContent = S.mode === 'puzzle' ? t('puzzles') : S.mode === 'bot' ? t('playBot') : t('playFriend');
+  $('#ttl').textContent = S.mode === 'puzzle' ? t('puzzles') : t('playBot');
   // status
   let st = '', sc = S.msgCls;
   if (S.mode === 'puzzle') st = S.msg;
   else if (S.over) { st = S.over.big + ' — ' + S.over.small; sc = 'ok'; }
   else if (S.thinking) st = t('thinking');
-  else { st = S.mode === 'bot' ? t('yourMove') : (g.turn() === 'w' ? t('whiteMove') : t('blackMove')); if (g.inCheck()) { st += ' · ' + t('check'); sc = 'bad'; } }
+  else { st = t('yourMove'); if (g.inCheck()) { st += ' · ' + t('check'); sc = 'bad'; } }
   const se = $('#status'); se.textContent = st; se.className = 'status ' + (sc || '');
+  if (S.mode === 'puzzle') { $('.tools [data-a=next]').className = S.pz && S.pz.done ? 'go' : ''; return; }
   // moves
   const h = g.history(); let mv = '';
-  if (S.mode !== 'puzzle') for (let i = 0; i < h.length; i += 2) mv += `<span><i>${i / 2 + 1}.</i>${h[i]}${h[i + 1] ? ' ' + h[i + 1] : ''}</span>`;
+  for (let i = 0; i < h.length; i += 2) mv += `<span><i>${i / 2 + 1}.</i>${h[i]}${h[i + 1] ? ' ' + h[i + 1] : ''}</span>`;
   const me = $('#moves'); me.innerHTML = mv; me.scrollLeft = me.scrollWidth;
 }
 
 /* ---------- boot ---------- */
-document.addEventListener('touchstart', () => { if (actx && actx.state === 'suspended') actx.resume(); }, { passive: true });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+setInterval(tick, 1000);
 home();

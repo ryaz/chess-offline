@@ -3,11 +3,15 @@
 Runs on iPhone (Safari, iOS 11.3+) and Android (Chrome) with no internet after the first load.
 
 Live: https://ryaz.github.io/chess-offline/
+Page for parents: https://ryaz.github.io/chess-offline/parents/ (set `SUPPORT_URL` at the bottom of `parents/index.html` to show the support button)
 
 ## Features
 - Play the computer: 8 levels (Stockfish 10, ~370 KB WebAssembly), choose color, undo, hint.
-- Two players on one device.
+- 18 interactive lessons, from how pieces move to forks, pins and discovered attacks.
 - ~2,900 Lichess puzzles (rated 400–2400) with a personal puzzle rating.
+- Progress: play time, day streak, puzzle accuracy and rating, wins by level.
+- For parents (PIN): daily time limit, puzzles before games, fixed level, hints on/off.
+- Everything stays on the device: no account, ads or tracking.
 - Game is saved automatically. English UI (Russian available via the toggle).
 
 ## Install on a phone
@@ -24,7 +28,7 @@ Served by GitHub Pages from the `main` branch root. HTTPS is required for offlin
 Local check: `python3 -m http.server` in this folder.
 
 ## Build
-Source: `src/main.js`. Build: `npx esbuild src/main.js --bundle --minify --format=iife --target=safari11,chrome61 --outfile=app.js`
+`npm install`, then `npm run build` (writes `app.js`) and `npm test` (checks every lesson). Bump `CACHE` in `sw.js` with each release.
 
 ## Licenses
 Stockfish — GPLv3. cburnett pieces — CC BY-SA 3.0. Puzzles — Lichess database, CC0. chess.js — BSD-2.

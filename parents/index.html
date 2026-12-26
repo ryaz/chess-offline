@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turn an old phone into a chess set for your kid</title>
+<meta name="description" content="A free chess app for kids with lessons, puzzles and a computer opponent. No ads, no chat, no internet needed. Lock the phone so chess is all it does.">
+<meta property="og:title" content="Turn an old phone into a chess set for your kid">
+<meta property="og:description" content="Lessons, puzzles and a computer opponent. No ads, no chat, works offline.">
+<meta property="og:image" content="https://ryaz.github.io/chess-offline/parents/lesson.jpg">
+<link rel="icon" href="../icons/icon-192.png">
+<style>
+:root { --ink: #20281c; --soft: #55604d; --paper: #f4f2e3; --sq: #779556; --deep: #3f5a2b; --light: #ebecd0; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 18px/1.55 -apple-system, system-ui, Roboto, "Segoe UI", sans-serif; }
+h1, h2 { font-family: Charter, "Bitstream Charter", Georgia, serif; line-height: 1.1; letter-spacing: -.01em; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(38px, 6.4vw, 66px); } h2 { font-size: clamp(28px, 4vw, 40px); } h3 { margin: 0 0 4px; font-size: 19px; } p { margin: 0; }
+.w { max-width: 1040px; margin: 0 auto; padding: 0 22px; }
+.hero { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: 40px; padding-top: 48px; padding-bottom: 56px; }
+.hero p { font-size: 20px; color: var(--soft); margin: 20px 0 28px; max-width: 34em; }
+.board { padding: 44px 0; display: flex; justify-content: center; border-radius: 8px; background: conic-gradient(var(--sq) 25%, var(--light) 0 50%, var(--sq) 0 75%, var(--light) 0) 0 0 / 120px 120px; }
+.phone { display: block; width: 250px; max-width: 74%; height: auto; border-radius: 30px; border: 9px solid #15170f; background: #15170f; box-shadow: 0 18px 40px rgba(32,40,28,.35); }
+.btn { display: inline-block; background: var(--deep); color: #fff; text-decoration: none; font-weight: 700; padding: 15px 26px; border-radius: 10px; }
+.btn:hover { background: #2f4520; } a:focus-visible { outline: 3px solid #d09a00; outline-offset: 3px; }
+.sub { display: block; margin-top: 12px; font-size: 15px; color: var(--soft); }
+section { padding: 60px 0; border-top: 1px solid #d9d8bf; }
+.why { background: var(--ink); color: #f1f0e2; border: 0; } .why p { max-width: 36em; font-size: 21px; margin-top: 16px; }
+.split { display: grid; grid-template-columns: 1fr 1.25fr; gap: 48px; align-items: center; }
+.split .phone { margin: 0 auto; }
+dl { margin: 24px 0 0; } dt { font-weight: 700; } dd { margin: 0 0 16px; color: var(--soft); }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; margin-top: 26px; } ol { margin: 8px 0 0; padding-left: 22px; } li { margin-bottom: 8px; }
+.note { margin-top: 24px; color: var(--soft); font-size: 16px; max-width: 44em; }
+footer { padding: 28px 0 44px; font-size: 14px; color: var(--soft); border-top: 1px solid #d9d8bf; } footer a { color: inherit; }
+@media (max-width: 760px) { .hero, .split, .cols { grid-template-columns: 1fr; gap: 32px; } .hero { padding-top: 32px; } section { padding: 44px 0; } .split .phone { order: 2; } }
+</style>
+</head>
+<body>
+<header class="w hero">
+  <div>
+    <h1>Turn an old phone into a chess set for your kid</h1>
+    <p>Lessons, puzzles and a computer opponent. No ads, no chat, no videos. After the first load it works without internet.</p>
+    <a class="btn" href="../">Open the game</a>
+    <span class="sub">Free. No account. Android and iPhone.</span>
+  </div>
+  <div class="board"><img class="phone" src="lesson.jpg" width="390" height="760" alt="A lesson in the game: a rook collecting stars on the board"></div>
+</header>
+<section class="why"><div class="w">
+  <h2>Better chess than another feed</h2>
+  <p>I made this for my own kids. If they are going to be on a phone anyway, I would rather they play chess than scroll short videos. So this phone does one thing.</p>
+</div></section>
+<section><div class="w split">
+  <img class="phone" src="progress.jpg" width="390" height="760" loading="lazy" alt="Progress screen with play time, puzzles solved and rating">
+  <div>
+    <h2>They learn it from zero</h2>
+    <dl>
+      <dt>18 hands-on lessons</dt><dd>From how the rook moves to checkmate, castling, forks and pins. Your kid moves the pieces, not just reads.</dd>
+      <dt>About 2,900 puzzles</dt><dd>They get harder as your kid gets better.</dd>
+      <dt>8 computer levels</dt><dd>From an opponent a beginner can beat to one you probably can't.</dd>
+      <dt>Progress you can see</dt><dd>Minutes played, day streak, puzzle rating, wins at each level.</dd>
+    </dl>
+  </div>
+</div></section>
+<section><div class="w split">
+  <img class="phone" src="parents.jpg" width="390" height="760" loading="lazy" alt="Parent settings: daily time limit and puzzles first">
+  <div>
+    <h2>You set the rules</h2>
+    <dl>
+      <dt>Time per day</dt><dd>From 15 to 90 minutes. The game is saved and waits until tomorrow.</dd>
+      <dt>Puzzles first</dt><dd>Ask for 3, 5 or 10 solved puzzles before a game opens.</dd>
+      <dt>Level and hints</dt><dd>Choose the level yourself and switch hints and undo off.</dd>
+      <dt>Behind your PIN</dt><dd>Set it before you hand over the phone. Everything stays on the device, and nothing is sent to us.</dd>
+    </dl>
+  </div>
+</div></section>
+<section id="setup"><div class="w">
+  <h2>Set it up in five minutes</h2>
+  <div class="cols">
+    <div><h3>Android</h3><ol>
+      <li>Open the game in Chrome, then menu → Add to Home screen.</li>
+      <li>Open it once from the icon while online.</li>
+      <li>In the game, tap For parents and create a PIN.</li>
+      <li>In phone settings, search for "app pinning", turn it on and require the PIN to unpin.</li>
+      <li>Open the game, go to Recents, tap its icon and choose Pin.</li></ol></div>
+    <div><h3>iPhone</h3><ol>
+      <li>Open the game in Safari, then Share → Add to Home Screen.</li>
+      <li>Open it once from the icon while online.</li>
+      <li>In the game, tap For parents and create a PIN.</li>
+      <li>Settings → Accessibility → Guided Access: turn it on and set a passcode.</li>
+      <li>Open the game, triple-click the side or Home button and tap Start.</li></ol></div>
+  </div>
+  <p class="note">The lock is a feature of the phone, not of the game. A restart ends it, so set a screen lock too and turn the game's lock back on after every restart.</p>
+</div></section>
+<section id="support" hidden><div class="w">
+  <h2>Pay what you like</h2>
+  <p style="margin:16px 0 24px;max-width:36em">The game is free and stays free. If your kid enjoys it, you can chip in a few dollars.</p>
+  <a class="btn" id="pay" rel="noopener">Support the game</a>
+</div></section>
+<footer><div class="w">Open source: <a href="https://github.com/ryaz/chess-offline">code on GitHub</a>. Chess engine: Stockfish (GPL). Puzzles: Lichess database.</div></footer>
+<script>
+/* Paste a Stripe Payment Link or Ko-fi address here to show the support section. */
+var SUPPORT_URL = '';
+if (SUPPORT_URL) { document.getElementById('pay').href = SUPPORT_URL; document.getElementById('support').hidden = false; }
+</script>
+</body>
+</html>

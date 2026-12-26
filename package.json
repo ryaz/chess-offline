@@ -1,0 +1,10 @@
+{
+  "name": "chess-offline",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=safari11,chrome61 --outfile=app.js",
+    "test": "node test/lessons.mjs"
+  },
+  "devDependencies": { "chess.js": "0.13.4", "esbuild": "0.24.2" }
+}

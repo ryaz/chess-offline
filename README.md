@@ -3,7 +3,7 @@
 Runs on iPhone (Safari, iOS 11.3+) and Android (Chrome) with no internet after the first load.
 
 Live: https://ryaz.github.io/chess-offline/
-Page for parents: https://ryaz.github.io/chess-offline/parents/ (set `SUPPORT_URL` at the bottom of `parents/index.html` to show the support button)
+Page for parents: https://ryaz.github.io/chess-offline/parents/ (the support button address is `SUPPORT_URL` at the bottom of `parents/index.html`)
 
 ## Features
 - Play the computer: 8 levels (Stockfish 10, ~370 KB WebAssembly), choose color, undo, hint.

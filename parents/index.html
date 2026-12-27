@@ -18,15 +18,17 @@ h1 { font-size: clamp(38px, 6.4vw, 66px); } h2 { font-size: clamp(28px, 4vw, 40p
 .w { max-width: 1040px; margin: 0 auto; padding: 0 22px; }
 .hero { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: 40px; padding-top: 48px; padding-bottom: 56px; }
 .hero p { font-size: 20px; color: var(--soft); margin: 20px 0 28px; max-width: 34em; }
-.board { padding: 44px 0; display: flex; justify-content: center; border-radius: 8px; background: conic-gradient(var(--sq) 25%, var(--light) 0 50%, var(--sq) 0 75%, var(--light) 0) 0 0 / 120px 120px; }
-.phone { display: block; width: 250px; max-width: 74%; height: auto; border-radius: 30px; border: 9px solid #15170f; background: #15170f; box-shadow: 0 18px 40px rgba(32,40,28,.35); }
+.top { background: #dde5ca; }
+.phone { position: relative; width: 270px; max-width: 80%; margin: 0 auto; padding: 60px 14px 64px; border-radius: 40px; background: #fdfdfa; border: 2px solid #c9cbbd; box-shadow: 0 22px 44px rgba(40,56,28,.28), 0 4px 10px rgba(40,56,28,.14); }
+.phone img { display: block; width: 100%; height: auto; }
+.phone::before { content: ""; position: absolute; top: 28px; left: 50%; width: 46px; height: 5px; margin-left: -23px; border-radius: 3px; background: #4a4d44; }
+.phone::after { content: ""; position: absolute; bottom: 11px; left: 50%; width: 40px; height: 40px; margin-left: -20px; border-radius: 50%; border: 2px solid #c3c6b6; background: #f6f7f0; }
 .btn { display: inline-block; background: var(--deep); color: #fff; text-decoration: none; font-weight: 700; padding: 15px 26px; border-radius: 10px; }
 .btn:hover { background: #2f4520; } a:focus-visible { outline: 3px solid #d09a00; outline-offset: 3px; }
 .sub { display: block; margin-top: 12px; font-size: 15px; color: var(--soft); }
 section { padding: 60px 0; border-top: 1px solid #d9d8bf; }
 .why { background: var(--ink); color: #f1f0e2; border: 0; } .why p { max-width: 36em; font-size: 21px; margin-top: 16px; }
 .split { display: grid; grid-template-columns: 1fr 1.25fr; gap: 48px; align-items: center; }
-.split .phone { margin: 0 auto; }
 dl { margin: 24px 0 0; } dt { font-weight: 700; } dd { margin: 0 0 16px; color: var(--soft); }
 .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; margin-top: 26px; } ol { margin: 8px 0 0; padding-left: 22px; } li { margin-bottom: 8px; }
 .note { margin-top: 24px; color: var(--soft); font-size: 16px; max-width: 44em; }
@@ -35,21 +37,21 @@ footer { padding: 28px 0 44px; font-size: 14px; color: var(--soft); border-top: 
 </style>
 </head>
 <body>
-<header class="w hero">
+<header class="top"><div class="w hero">
   <div>
     <h1>Turn an old phone into a chess set for your kid</h1>
     <p>Lessons, puzzles and a computer opponent. No ads, no chat, no videos. After the first load it works without internet.</p>
     <a class="btn" href="../">Open the game</a>
     <span class="sub">Free. No account. Android and iPhone.</span>
   </div>
-  <div class="board"><img class="phone" src="lesson.jpg" width="390" height="760" alt="A lesson in the game: a rook collecting stars on the board"></div>
-</header>
+  <div class="phone"><img src="lesson.jpg" width="375" height="667" alt="A lesson in the game: a rook collecting stars on the board"></div>
+</div></header>
 <section class="why"><div class="w">
   <h2>Better chess than another feed</h2>
   <p>I made this for my own kids. If they are going to be on a phone anyway, I would rather they play chess than scroll short videos. So this phone does one thing.</p>
 </div></section>
 <section><div class="w split">
-  <img class="phone" src="progress.jpg" width="390" height="760" loading="lazy" alt="Progress screen with play time, puzzles solved and rating">
+  <div class="phone"><img src="progress.jpg" width="375" height="667" loading="lazy" alt="Progress screen with play time, puzzles solved and rating"></div>
   <div>
     <h2>They learn it from zero</h2>
     <dl>
@@ -61,7 +63,7 @@ footer { padding: 28px 0 44px; font-size: 14px; color: var(--soft); border-top: 
   </div>
 </div></section>
 <section><div class="w split">
-  <img class="phone" src="parents.jpg" width="390" height="760" loading="lazy" alt="Parent settings: daily time limit and puzzles first">
+  <div class="phone"><img src="parents.jpg" width="375" height="667" loading="lazy" alt="Parent settings: daily time limit and puzzles first"></div>
   <div>
     <h2>You set the rules</h2>
     <dl>

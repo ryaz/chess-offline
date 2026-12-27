@@ -31,4 +31,4 @@ Local check: `python3 -m http.server` in this folder.
 `npm install`, then `npm run build` (writes `app.js`) and `npm test` (checks every lesson). Bump `CACHE` in `sw.js` with each release.
 
 ## Licenses
-Stockfish — GPLv3. cburnett pieces — CC BY-SA 3.0. Puzzles — Lichess database, CC0. chess.js — BSD-2.
+The app is GPL-3.0, see `LICENSE`. The engine is [Stockfish.js](https://github.com/nmrugg/stockfish.js) 10 (GPL-3.0), used unmodified. The piece set (`pieces.css`) is original and drawn for this app. Puzzles: Lichess database, CC0. chess.js: BSD-2.

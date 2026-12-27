@@ -28,12 +28,14 @@ h1 { font-size: clamp(38px, 6.4vw, 66px); } h2 { font-size: clamp(28px, 4vw, 40p
 .sub { display: block; margin-top: 12px; font-size: 15px; color: var(--soft); }
 section { padding: 60px 0; border-top: 1px solid #d9d8bf; }
 .why { background: var(--ink); color: #f1f0e2; border: 0; } .why p { max-width: 36em; font-size: 21px; margin-top: 16px; }
+.pair { display: grid; grid-template-columns: 1.4fr 1fr; gap: 48px; align-items: center; }
+.pair video { display: block; width: 300px; max-width: 100%; height: auto; margin: 0 auto; border-radius: 16px; background: #dde5ca; }
 .split { display: grid; grid-template-columns: 1fr 1.25fr; gap: 48px; align-items: center; }
 dl { margin: 24px 0 0; } dt { font-weight: 700; } dd { margin: 0 0 16px; color: var(--soft); }
 .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; margin-top: 26px; } ol { margin: 8px 0 0; padding-left: 22px; } li { margin-bottom: 8px; }
 .note { margin-top: 24px; color: var(--soft); font-size: 16px; max-width: 44em; }
 footer { padding: 28px 0 44px; font-size: 14px; color: var(--soft); border-top: 1px solid #d9d8bf; } footer a { color: inherit; }
-@media (max-width: 760px) { .hero, .split, .cols { grid-template-columns: 1fr; gap: 32px; } .hero { padding-top: 32px; } section { padding: 44px 0; } .split .phone { order: 2; } }
+@media (max-width: 760px) { .hero, .split, .cols, .pair { grid-template-columns: 1fr; gap: 32px; } .hero { padding-top: 32px; } section { padding: 44px 0; } .split .phone { order: 2; } }
 </style>
 </head>
 <body>
@@ -46,9 +48,11 @@ footer { padding: 28px 0 44px; font-size: 14px; color: var(--soft); border-top: 
   </div>
   <div class="phone"><img src="lesson.jpg" width="375" height="667" alt="A lesson in the game: a rook collecting stars on the board"></div>
 </div></header>
-<section class="why"><div class="w">
+<section class="why"><div class="w pair"><div>
   <h2>Better chess than another feed</h2>
   <p>I made this for my own kids. If they are going to be on a phone anyway, I would rather they play chess than scroll short videos. So this phone does one thing.</p>
+  </div>
+  <video src="video.mp4" poster="video.jpg" width="540" height="960" controls playsinline preload="metadata" aria-label="30-second video: an old phone becomes a chess set, with lessons, puzzles, a game and a time limit"></video>
 </div></section>
 <section><div class="w split">
   <div class="phone"><img src="progress.jpg" width="375" height="667" loading="lazy" alt="Progress screen with play time, puzzles solved and rating"></div>

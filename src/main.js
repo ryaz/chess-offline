@@ -30,6 +30,7 @@ const DICT = {
     pinNew: 'Придумайте PIN для родителей', pinAgain: 'Повторите PIN', pinEnter: 'PIN родителя', pinBad: 'Неверный PIN', pinDiff: 'PIN не совпал, начните заново', pinWait: 'Слишком много попыток. Подождите минуту', pinNote: 'Запомните PIN: восстановить его нельзя. Сбросить можно, только удалив данные игры вместе с прогрессом.',
     limit: 'Время в день', off: 'Нет', pzFirst: 'Сначала задачи', pzFirstNote: 'Сколько задач решить, прежде чем откроется игра с компьютером.', aids: 'Подсказки и ход назад', yes: 'Да', no: 'Нет', maxLevel: 'Ребёнок выбирает уровень', changePin: 'Сменить PIN', extra: '+15 минут сегодня', extraDone: 'Добавлено 15 минут', report: 'Отчёт', settings: 'Настройки',
     upTitle: 'На сегодня всё!', upText: 'Время вышло. Партия сохранена, продолжим завтра.', left: 'Осталось сегодня', needPz: 'Сначала задачи', needPzText: 'Реши ещё, чтобы открыть игру:', goPz: 'К задачам', soon: 'Осталось 5 минут',
+    cheer: 'Хорошая битва! С каждой партией ты сильнее.', again: 'Ещё раз', seeBoard: 'Посмотреть доску', eMoves: 'ходов', eTook: 'взято фигур', eWins: 'побед на уровне',
     close: 'Закрыть', computer: 'Компьютер', you: 'Вы', check: 'Шах!',
     pzFind: 'Найдите лучший ход за', pzWhite: 'белых', pzBlack: 'чёрных', pzRight: 'Верно! Продолжайте', pzSolved: 'Решено!',
     pzWrong: 'Не тот ход. Попробуйте ещё', pzShow: 'Решение', pzNext: 'Следующая', rating: 'Рейтинг', pzShown: 'Решение показано', pzLabel: 'задача',
@@ -52,6 +53,7 @@ const DICT = {
     pinNew: 'Create a parent PIN', pinAgain: 'Repeat the PIN', pinEnter: 'Parent PIN', pinBad: 'Wrong PIN', pinDiff: 'The PINs did not match, start again', pinWait: 'Too many tries. Wait one minute', pinNote: 'Remember this PIN: it cannot be recovered. The only way to reset it is to delete the game data, including progress.',
     limit: 'Time per day', off: 'Off', pzFirst: 'Puzzles first', pzFirstNote: 'How many puzzles to solve before games against the computer open.', aids: 'Hints and undo', yes: 'Yes', no: 'No', maxLevel: 'Child can change the level', changePin: 'Change PIN', extra: '+15 minutes today', extraDone: '15 minutes added', report: 'Report', settings: 'Settings',
     upTitle: 'That is it for today!', upText: 'Time is up. Your game is saved, come back tomorrow.', left: 'Left today', needPz: 'Puzzles first', needPzText: 'Solve this many more to open the game:', goPz: 'Go to puzzles', soon: '5 minutes left',
+    cheer: 'Good fight! Every game makes you stronger.', again: 'Try again', seeBoard: 'See the board', eMoves: 'moves', eTook: 'captured', eWins: 'wins at this level',
     close: 'Close', computer: 'Computer', you: 'You', check: 'Check!',
     pzFind: 'Find the best move for', pzWhite: 'White', pzBlack: 'Black', pzRight: 'Correct! Keep going', pzSolved: 'Solved!',
     pzWrong: 'Not that one. Try again', pzShow: 'Solution', pzNext: 'Next', rating: 'Rating', pzShown: 'Solution shown', pzLabel: 'puzzle',
@@ -333,13 +335,37 @@ function animate(m) {
 }
 function shake() { const b = $('#board'); b.classList.remove('shake'); b.getBoundingClientRect(); b.classList.add('shake'); }
 function burst(sq) { const el = cell(sq); if (!el) return; const d = document.createElement('div'); d.className = 'burst'; el.appendChild(d); setTimeout(() => { if (d.parentNode) d.parentNode.removeChild(d); }, 700); }
-function clearFx() { const c = $('.confetti'); if (c) c.parentNode.removeChild(c); }
+function clearFx() {
+  fxTimers.forEach(clearTimeout); fxTimers = [];
+  const c = $('.confetti'); if (c) c.parentNode.removeChild(c);
+  const b = $('#board'); if (!b) return;
+  b.style.transform = ''; b.classList.remove('dusk');
+  [].forEach.call(b.querySelectorAll('.wave, .badge'), (e) => e.parentNode.removeChild(e));
+  [].forEach.call(b.querySelectorAll('.hop, .fall-l, .fall-r'), (e) => { e.classList.remove('hop', 'fall-l', 'fall-r'); e.style.animationDelay = ''; e.style.animationIterationCount = ''; });
+}
+/* two paper cannons from the bottom corners, drawn on one canvas so cheap phones keep up */
 function confetti() {
-  clearFx();
-  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const w = document.createElement('div'); w.className = 'confetti'; const col = ['#81b64c', '#ffc93c', '#e8e6e3', '#5fa8e8', '#e8735f'];
-  for (let i = 0; i < 40; i++) w.innerHTML += `<i style="left:${Math.random() * 100}%;background:${col[i % 5]};animation-delay:${Math.random() * 0.6}s;animation-duration:${1.6 + Math.random()}s"></i>`;
-  document.body.appendChild(w); setTimeout(() => { if (w.parentNode) w.parentNode.removeChild(w); }, 3400);
+  const old = $('.confetti'); if (old) old.parentNode.removeChild(old);
+  if (calm()) return;
+  const c = document.createElement('canvas'), k = Math.min(window.devicePixelRatio || 1, 1.5), W = window.innerWidth, H = window.innerHeight, x = c.getContext('2d');
+  c.className = 'confetti'; c.width = W * k; c.height = H * k; document.body.appendChild(c);
+  const col = ['#81b64c', '#ffc93c', '#f4f2e3', '#5fa8e8', '#e8735f'], ps = [];
+  for (let i = 0; i < 110; i++) { const l = i % 2, a = (52 + Math.random() * 34) * Math.PI / 180, v = H * (0.75 + Math.random() * 0.75); ps.push({ x: l ? 0 : W, y: H * 0.92, vx: Math.cos(a) * v * (l ? 0.62 : -0.62), vy: -Math.sin(a) * v, r: Math.random() * 6, w: 5 + Math.random() * 5, s: 4 + Math.random() * 8, c: col[i % 5], t: -Math.random() * 0.25 }); }
+  let last = Date.now(), life = 0;
+  const frame = () => {
+    if (!c.parentNode) return;
+    const now = Date.now(), dt = Math.min(0.05, (now - last) / 1000); last = now; life += dt;
+    x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, W, H);
+    ps.forEach((p) => {
+      p.t += dt; if (p.t < 0) return;
+      const drag = Math.pow(0.35, dt); p.vx *= drag; p.vy = p.vy * drag + H * 0.95 * dt; p.x += p.vx * dt + Math.sin(p.t * p.s) * 0.6; p.y += p.vy * dt;
+      if (p.y > H + 20) return;
+      const f = Math.cos(p.r + p.t * p.s), a = p.r + p.t * 2; x.setTransform(k * Math.cos(a), k * Math.sin(a), -k * Math.sin(a) * f, k * Math.cos(a) * f, k * p.x, k * p.y);
+      x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.w * 0.8, p.w, p.w * 1.6);
+    });
+    if (life < 5) requestAnimationFrame(frame); else c.parentNode.removeChild(c);
+  };
+  requestAnimationFrame(frame);
 }
 
 function gameShell() {
@@ -359,14 +385,14 @@ function gameShell() {
   </div><div id="modal"></div>`;
   const board = $('#board');
   for (let i = 0; i < 64; i++) { const d = document.createElement('div'); d.className = 'sq'; board.appendChild(d); }
-  const onDown = (e) => { const sq = e.target.closest('.sq'); if (sq) { e.preventDefault(); tap(sq.dataset.sq); } };
+  const onDown = (e) => { const sq = e.target.closest('.sq'); if (skipShow()) { e.preventDefault(); return; } if (sq) { e.preventDefault(); tap(sq.dataset.sq); } };
   if (window.PointerEvent) board.addEventListener('pointerdown', onDown);
   else { board.addEventListener('touchstart', onDown, { passive: false }); board.addEventListener('mousedown', onDown); }
   app().onclick = (e) => {
     const b = e.target.closest('button'); if (!b) return;
     const a = b.dataset.a;
     if (a === 'home') home();
-    else if (a === 'flip') { S.orient = S.orient === 'w' ? 'b' : 'w'; render(); }
+    else if (a === 'flip') { clearFx(); S.orient = S.orient === 'w' ? 'b' : 'w'; render(); }
     else if (a === 'undo') undo();
     else if (a === 'hint') hint();
     else if (a === 'new') tryBot();
@@ -452,7 +478,7 @@ function afterMove(initial) {
   const g = S.game;
   if (g.isGameOver()) { S.over = resultText(); render(); if (!initial) {
       if (!S.counted) { S.counted = true; logGame(S.over.res); }
-      setTimeout(() => { if (S.over && S.mode === 'bot') { play(S.over.res === 0 ? 'win' : S.over.res === 2 ? 'lose' : 'good'); if (S.over.res === 0) confetti(); showOver(); } }, 500);
+      endShow();
     } return; }
   if (S.mode === 'bot' && g.turn() === S.bot) botMove();
 }
@@ -472,7 +498,7 @@ function botMove() {
 }
 
 function undo() {
-  engine.stop(); S.thinking = false; S.over = null; S.sel = null; S.targets = []; S.hint = null; $('#modal').innerHTML = '';
+  engine.stop(); clearFx(); S.thinking = false; S.over = null; S.sel = null; S.targets = []; S.hint = null; $('#modal').innerHTML = '';
   const g = S.game;
   if (S.mode === 'bot') { g.undo(); if (g.turn() === S.bot) g.undo(); } else g.undo();
   const h = g.history({ verbose: true }); S.last = h.length ? [h[h.length - 1].from, h[h.length - 1].to] : null;
@@ -499,9 +525,69 @@ function resultText() {
   if (g.isStalemate()) why = t('stalemate'); else if (g.isThreefoldRepetition()) why = t('repetition'); else if (g.isInsufficientMaterial()) why = t('material');
   return { res: 1, big: t('draw'), small: why };
 }
+/* ---------- the finale ---------- */
+const CROWN = '<svg viewBox="0 0 24 24"><path d="M4 17.5h16l1.4-9.6-5 3.6L12 5l-4.4 6.5-5-3.6z" fill="#fff"/></svg>';
+const FLAG = '<svg viewBox="0 0 24 24"><path d="M7 3.5v17" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M8.5 5c4-2 5.500 2 9.500.2v7.300c-4 1.800-5.500-2.200-9.500-.2z" fill="#fff"/></svg>';
+let fxTimers = [];
+const calm = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function kingOf(c) { for (const row of S.game.board()) for (const x of row) if (x && x.type === 'k' && x.color === c) return x.square; return null; }
+function pos(sq) { const i = [].indexOf.call($('#board').children, cell(sq)); return [i % 8, Math.floor(i / 8)]; }
+/* the beaten king sways, then tips over toward the middle of the board */
+function topple(sq) {
+  const el = cell(sq), pc = el && el.querySelector('.pc:not(.ghost)'); if (!pc || calm()) return;
+  pc.classList.add(pos(sq)[0] < 4 ? 'fall-r' : 'fall-l'); play('fall');
+}
+function badge(sq, cls, html) { const d = document.createElement('div'); d.className = 'badge ' + cls; d.innerHTML = html; if (pos(sq)[1] === 0) d.style.top = '-6%'; if (pos(sq)[0] === 7) d.style.right = '-4%'; cell(sq).appendChild(d); }
+function wave(sq, cls) {
+  const [x, y] = pos(sq);
+  for (let i = 0; i < 64; i++) { const d = document.createElement('div'), n = Math.sqrt(Math.pow(i % 8 - x, 2) + Math.pow(Math.floor(i / 8) - y, 2)); d.className = 'wave ' + cls; d.style.animationDelay = Math.round(n * 70) + 'ms'; $('#board').children[i].appendChild(d); }
+}
+function hop(c, sq, times) {
+  const [x, y] = pos(sq);
+  for (const row of S.game.board()) for (const p of row) if (p && p.color === c) {
+    const q = pos(p.square), pc = cell(p.square).querySelector('.pc:not(.ghost)'); if (!pc) continue;
+    pc.style.animationDelay = Math.round(Math.sqrt(Math.pow(q[0] - x, 2) + Math.pow(q[1] - y, 2)) * 70) + 'ms'; pc.style.animationIterationCount = times; pc.classList.add('hop');
+  }
+}
+function zoom(sq) {
+  const b = $('#board'); if (!sq) { b.style.transform = ''; return; }
+  const [x, y] = pos(sq); b.style.transformOrigin = `${x / 7 * 100}% ${y / 7 * 100}%`; b.style.transform = 'scale(1.45)';
+}
+function endShow() {
+  clearFx();
+  const o = S.over, at = (ms, fn) => fxTimers.push(setTimeout(() => { if (S.over === o && S.mode === 'bot') fn(); }, ms));
+  if (calm()) { at(500, () => { play(['win', 'good', 'lose'][o.res]); showOver(); }); return; }
+  if (o.res === 1) {
+    const a = kingOf('w'), b = kingOf('b');
+    at(350, () => { [a, b].forEach((k) => { badge(k, 'half', '½'); wave(k, 'calm'); }); hop('w', a, 1); hop('b', b, 1); play('good'); });
+    at(1900, showOver); return;
+  }
+  const win = o.res === 0, lost = S.game.turn(), won = lost === 'w' ? 'b' : 'w', k = kingOf(lost), w = kingOf(won);
+  at(300, () => zoom(k));
+  at(750, () => topple(k));
+  at(1750, () => { zoom(null); badge(k, 'lost', FLAG); });
+  at(2050, () => {
+    badge(w, 'won', CROWN); wave(k, win ? 'gold' : 'calm'); hop(won, k, win ? 3 : 1);
+    if (win) { play('win'); confetti(); } else { play('lose'); $('#board').classList.add('dusk'); }
+  });
+  at(win ? 3700 : 3300, showOver);
+}
+function skipShow() { const o = S.over; if (!fxTimers.length || !o || $('#modal').innerHTML) return false; clearFx(); play(['win', 'good', 'lose'][o.res]); if (o.res === 0) confetti(); showOver(); return true; }
 function showOver() {
   if (!S.over) return;
-  $('#modal').innerHTML = `<div class="ov"><div class="dlg"><h2>${S.over.big}</h2><p>${S.over.small}</p><button class="big primary" data-a="new">${t('newGame')}</button><button class="big" data-a="modalclose">${t('close')}</button></div></div>`;
+  fxTimers = [];
+  const o = S.over, h = S.game.history({ verbose: true }), me = S.bot === 'w' ? 'b' : 'w', win = o.res === 0;
+  const took = h.filter((m) => m.color === me && m.captured).length, moves = Math.ceil(h.length / 2);
+  let wins = 0; Object.keys(store.days).forEach((d) => { const g = store.days[d].g[S.level]; if (g) wins += g[0]; });
+  const cell3 = (n, l) => `<div><b data-n="${n}">${calm() ? n : 0}</b><span>${l}</span></div>`;
+  $('#modal').innerHTML = `<div class="ov sheet"><div class="dlg end ${['win', 'draw', 'loss'][o.res]}">
+    <div class="hero">${win ? `<svg class="rays" viewBox="-50 -50 100 100">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => `<path d="M0 0L-7 -50L7 -50Z" transform="rotate(${i * 36})"/>`).join('')}</svg>` : ''}${o.res === 1 ? '<div class="pc wk"></div><div class="pc bk"></div>' : `<div class="pc ${me}k"></div>`}</div>
+    <h2>${o.big}</h2><p>${win ? o.small + '!' : o.res === 1 ? o.small : t('cheer')}</p>
+    <div class="tri">${cell3(moves, t('eMoves'))}${cell3(took, t('eTook'))}${cell3(wins, t('eWins'))}</div>
+    <button class="big primary" data-a="new">${o.res === 2 ? t('again') : t('newGame')}</button><button class="big" data-a="modalclose">${t('seeBoard')}</button></div></div>`;
+  if (calm()) return;
+  const els = [].slice.call(document.querySelectorAll('.tri b')); let i = 0;
+  const id = setInterval(() => { i++; els.forEach((e) => { e.textContent = Math.round(+e.dataset.n * Math.min(1, i / 14)); }); if (i >= 14) clearInterval(id); }, 45);
 }
 
 /* ---------- puzzles ---------- */
@@ -542,7 +628,7 @@ function pzCheck(m) {
   const got = m.from + m.to + (m.promotion || '');
   if (got === exp || S.game.isCheckmate()) {
     pz.i++;
-    if (pz.i >= pz.moves.length || S.game.isCheckmate()) { pz.done = true; pzScore(true); S.msg = t('pzSolved') + ' ' + t('rating') + ': ' + Math.round(store.pzRating); S.msgCls = 'ok'; setTimeout(() => play('good'), 180); render(); burst(m.to); return; }
+    if (pz.i >= pz.moves.length || S.game.isCheckmate()) { pz.done = true; pzScore(true); S.msg = t('pzSolved') + ' ' + t('rating') + ': ' + Math.round(store.pzRating); S.msgCls = 'ok'; setTimeout(() => play('good'), 180); render(); burst(m.to); if (S.game.isCheckmate()) setTimeout(() => { if (S.pz === pz && S.mode === 'puzzle') topple(kingOf(S.game.turn())); }, 350); return; }
     S.msg = t('pzRight'); S.msgCls = 'ok'; pz.busy = true; render();
     setTimeout(() => { if (S.pz === pz) pzAuto(); }, 450);
   } else {
@@ -577,6 +663,7 @@ function startStep(li, si) {
 function lsFinish(m) {
   const { li, si } = S.ls; S.ls.done = true; S.msg = t('lsGood'); S.msgCls = 'ok';
   setTimeout(() => play('good'), 180); render(); burst(m.to);
+  if (S.game.isCheckmate()) { const ls = S.ls; setTimeout(() => { if (S.ls === ls && S.mode === 'lesson') topple(kingOf(S.game.turn())); }, 350); }
   if (si === LESSONS[li].steps.length - 1) { if (!store.lessons[LESSONS[li].id]) { store.lessons[LESSONS[li].id] = 1; today().ls++; } persist(); }
 }
 function lsAdvance() {
@@ -655,7 +742,7 @@ function render() {
   // status
   let st = '', sc = S.msgCls;
   if (S.mode === 'puzzle') st = S.msg;
-  else if (S.over) { st = S.over.big + ' — ' + S.over.small; sc = 'ok'; }
+  else if (S.over) { st = S.over.big + ' — ' + S.over.small; sc = S.over.res === 0 ? 'ok' : ''; }
   else if (S.thinking) st = t('thinking');
   else { st = t('yourMove'); if (g.inCheck()) { st += ' · ' + t('check'); sc = 'bad'; } }
   const se = $('#status'); se.textContent = st; se.className = 'status ' + (sc || '');

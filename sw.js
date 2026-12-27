@@ -1,4 +1,4 @@
-const CACHE = 'chess-v3';
+const CACHE = 'chess-v4';
 const FILES = ['./', 'index.html', 'app.js', 'style.css', 'pieces.css', 'puzzles.json', 'manifest.webmanifest',
   'engine/stockfish.js', 'engine/stockfish.wasm', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });

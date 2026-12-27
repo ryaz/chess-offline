@@ -101,11 +101,29 @@ footer { padding: 28px 0 44px; font-size: 14px; color: var(--soft); border-top: 
   <p style="margin:16px 0 24px;max-width:36em">The game is free and stays free. If your kid enjoys it, you can chip in a few dollars.</p>
   <a class="btn" id="pay" rel="noopener">Support the game</a>
 </div></section>
-<footer><div class="w">Open source: <a href="https://github.com/ryaz/chess-offline">code on GitHub</a>. Chess engine: Stockfish (GPL). Puzzles: Lichess database.</div></footer>
+<footer><div class="w">Open source: <a href="https://github.com/ryaz/chess-offline">code on GitHub</a>. Chess engine: Stockfish (GPL). Puzzles: Lichess database.<br>This page counts visits without cookies. The game sends nothing.</div></footer>
 <script>
 /* Clear this address to hide the support section. */
 var SUPPORT_URL = 'https://ko-fi.com/dmytroriazanov';
 if (SUPPORT_URL) { document.getElementById('pay').href = SUPPORT_URL; document.getElementById('support').hidden = false; }
+
+/* Visit counter for this page only (PostHog, cookieless). The game itself has no analytics: keep it that way. */
+(function () {
+  if (location.hostname !== 'ryaz.github.io') return;
+  var ph = window.posthog = []; ph.people = []; ph.__SV = 1;
+  ph.capture = function () { ph.push(['capture'].concat([].slice.call(arguments))); };
+  ph._i = [['phc_ydiY4wsHo8cbGC4SZmjmSqopWQtQoKxfBPbj2ucxX3K3', {
+    api_host: 'https://us.i.posthog.com', cookieless_mode: 'always', capture_pageview: true, capture_pageleave: true,
+    autocapture: false, capture_heatmaps: false, capture_dead_clicks: false, capture_performance: false, capture_exceptions: false,
+    disable_session_recording: true, disable_surveys: true, advanced_disable_flags: true
+  }]];
+  var js = document.createElement('script'); js.async = true; js.src = 'https://us-assets.i.posthog.com/static/array.js'; document.head.appendChild(js);
+  function on(sel, ev, name) { var e = document.querySelector(sel); if (e) e.addEventListener(ev, function () { window.posthog.capture(name, {}, { send_instantly: true, transport: 'sendBeacon' }); }); }
+  on('.hero .btn', 'click', 'open_game'); on('#pay', 'click', 'support_click'); on('footer a', 'click', 'github_click');
+  var v = document.querySelector('video'), played = false;
+  v.addEventListener('play', function () { if (!played) { played = true; window.posthog.capture('video_play'); } });
+  v.addEventListener('ended', function () { window.posthog.capture('video_finished'); });
+})();
 </script>
 </body>
 </html>

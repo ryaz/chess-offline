@@ -11,7 +11,7 @@ Page for parents: https://ryaz.github.io/chess-offline/parents/ (the support but
 - ~2,900 Lichess puzzles (rated 400–2400) with a personal puzzle rating.
 - Progress: play time, day streak, puzzle accuracy and rating, wins by level.
 - For parents (PIN): daily time limit, puzzles before games, fixed level, hints on/off.
-- Everything stays on the device: no account, ads or tracking.
+- Everything stays on the device: no account, ads or tracking in the game. Only the page for parents counts visits, without cookies (PostHog).
 - Game is saved automatically. English UI (Russian available via the toggle).
 
 ## Install on a phone
